@@ -1,0 +1,33 @@
+<%- include('../partials/top') %>
+<div class="admin-top">
+  <div><button class="btn btn-sm admin-menu-toggle" type="button">☰ Menü</button><h1>Referanslar</h1><p>Referanslar sayfasında ve ana sayfada (öne çıkanlar) gösterilen işler.</p></div>
+  <a class="btn btn-primary" href="/admin/referanslar/yeni">+ Yeni referans</a>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Fotoğraf</th><th>Başlık</th><th>Teknik</th><th>Ürün</th><th>Ana sayfa</th><th>Sıra</th><th></th></tr></thead>
+    <tbody>
+      <% items.forEach(g => { %>
+        <tr>
+          <td><img class="thumb" src="<%= g.image_path %>" alt="" loading="lazy" style="object-fit:cover"></td>
+          <td><strong><%= g.title %></strong><% if (g.description) { %><br><small class="muted"><%= g.description %></small><% } %></td>
+          <td><%= g.technique_name || '—' %></td>
+          <td><%= (shapes.find(s => s.key === g.product_shape) || { name: '—' }).name %></td>
+          <td><span class="pill <%= g.is_featured ? 'on' : '' %>"><%= g.is_featured ? 'Evet' : 'Hayır' %></span></td>
+          <td><%= g.sort_order %></td>
+          <td>
+            <div class="actions-cell">
+              <a class="btn btn-sm" href="/admin/referanslar/<%= g.id %>">Düzenle</a>
+              <form class="inline" method="post" action="/admin/referanslar/<%= g.id %>/sil" data-confirm="&quot;<%= g.title %>&quot; silinsin mi?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-sm btn-danger" type="submit">Sil</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!items.length) { %><tr><td colspan="7" class="empty">Henüz referans yok.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/bottom') %>

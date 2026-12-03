@@ -1,0 +1,243 @@
+<%- include('../partials/head', { page: 'design', editorFonts: true }) %>
+<%- include('../partials/header') %>
+<main id="main">
+  <div class="container editor-head">
+    <div>
+      <h1>Baskı Önizleme</h1>
+      <p>Ürünü seç, tasarımını yerleştir, baskı tekniğini değiştir. Köşelerden tutarak büyüt ve döndür.</p>
+    </div>
+  </div>
+
+  <div class="editor">
+    <!-- Sol: ürün, renk, yüz -->
+    <div class="editor-left">
+      <section class="panel">
+        <h2>1. Ürün</h2>
+        <% const photoProducts = editorData.products.filter(p => /_foto$/.test(p.shape));
+           const drawnProducts = editorData.products.filter(p => !/_foto$/.test(p.shape)); %>
+        <% [['Gerçekçi görünüm', photoProducts], ['Çizim', drawnProducts]].forEach(([groupName, list]) => { if (!list.length) return; %>
+          <span class="option-label product-group"><%= groupName %></span>
+          <div class="product-list">
+            <% list.forEach(p => { %>
+              <button type="button" class="product-btn" data-product="<%= p.id %>">
+                <img data-garment-thumb="<%= p.shape %>" alt="">
+                <span><%= p.name.replace(/\s*\((Fotoğraf|Çizim)\)$/, '') %></span>
+              </button>
+            <% }) %>
+          </div>
+        <% }) %>
+      </section>
+      <section class="panel">
+        <h2>2. Renk <small id="color-name"></small></h2>
+        <div class="swatches" id="color-list"></div>
+      </section>
+      <section class="panel">
+        <h2>Yüz</h2>
+        <div class="side-tabs" role="group" aria-label="Ürün yüzü">
+          <button type="button" data-side="front" class="is-active">Ön <em>(<span id="side-count-front">0</span>)</em></button>
+          <button type="button" data-side="back">Arka <em>(<span id="side-count-back">0</span>)</em></button>
+        </div>
+        <h2 style="margin-top:14px">Baskı alanı</h2>
+        <div class="side-tabs" role="group" aria-label="Baskı alanı">
+          <button type="button" data-mode="area" class="is-active">Kare alan</button>
+          <button type="button" data-mode="full">Tüm ürün</button>
+        </div>
+        <p class="muted" style="font-size:.78rem;margin:8px 0 0">Tüm ürün: kollar dahil her yere yerleştirin; ürünün dışına taşan kısım baskıda görünmez.</p>
+      </section>
+    </div>
+
+    <!-- Orta: canvas -->
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <canvas id="design-canvas" width="600" height="700" aria-label="Tasarım önizleme alanı"></canvas>
+      </div>
+      <div class="stage-meta">
+        <span>Kesikli çizgi: baskı alanı · <strong id="area-size"></strong></span>
+        <span>Önizleme temsilidir</span>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn" id="compare-btn">Karşılaştır</button>
+        <button type="button" class="btn" id="download-btn">PNG indir</button>
+        <button type="button" class="btn btn-whatsapp" id="whatsapp-btn">WhatsApp</button>
+        <button type="button" class="btn btn-primary" id="quote-btn">Teklif iste</button>
+      </div>
+    </div>
+
+    <!-- Sağ: tasarım ekle, teknik, seçili katman -->
+    <div class="editor-right">
+      <section class="panel">
+        <h2>3. Tasarım ekle</h2>
+        <div class="add-grid">
+          <label class="add-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+            Görsel yükle
+            <input type="file" id="upload-input" accept="image/png,image/jpeg,image/webp">
+          </label>
+          <button type="button" class="add-btn" id="open-patterns">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+            Desen seç
+          </button>
+          <button type="button" class="add-btn" id="add-text">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 6V4h14v2M12 4v16m-3 0h6"/></svg>
+            Yazı ekle
+          </button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>4. Baskı tekniği</h2>
+        <div class="tech-list">
+          <% editorData.techniques.forEach(t => { %>
+            <button type="button" class="tech-btn" data-technique="<%= t.id %>"><%= t.name %></button>
+          <% }) %>
+        </div>
+        <p class="tech-desc" id="technique-desc"></p>
+        <div id="technique-options"></div>
+        <p class="tip" id="technique-tip" hidden></p>
+      </section>
+
+      <section class="panel is-disabled" id="layer-panel">
+        <h2>Seçili tasarım</h2>
+        <p class="muted" id="layer-empty" style="font-size:.88rem;margin:0">Düzenlemek için ürün üzerindeki bir tasarıma dokunun.</p>
+        <div id="layer-tools" hidden>
+          <div class="layer-size" id="layer-size"></div>
+          <div class="field-inline">
+            <label for="width-cm">Genişlik</label>
+            <input type="number" id="width-cm" min="1" max="140" step="0.5"> <span>cm</span>
+          </div>
+          <div class="tool-row">
+            <button type="button" class="btn" data-place="center">Ortala</button>
+            <button type="button" class="btn" data-place="top">Üste</button>
+            <button type="button" class="btn" data-place="bottom">Alta</button>
+            <button type="button" class="btn" data-place="chest" id="chest-btn">Sol göğüs</button>
+            <button type="button" class="btn" data-place="sleeveL">Sol kol</button>
+            <button type="button" class="btn" data-place="sleeveR">Sağ kol</button>
+          </div>
+          <div class="tool-row">
+            <button type="button" class="btn" id="forward-btn">Öne al</button>
+            <button type="button" class="btn" id="backward-btn">Arkaya al</button>
+            <button type="button" class="btn" id="flip-btn">Aynala</button>
+            <button type="button" class="btn" id="reset-rotate">Düzelt</button>
+            <button type="button" class="btn" id="duplicate-btn">Çoğalt</button>
+            <button type="button" class="btn" id="delete-btn">Sil</button>
+          </div>
+          <div id="image-tools" hidden>
+            <label class="check"><input type="checkbox" id="remove-white"> Beyaz zemini kaldır</label>
+          </div>
+          <div id="text-tools" hidden>
+            <div class="field-inline"><input type="text" id="text-input" maxlength="60" aria-label="Yazı"><input type="color" id="text-color" aria-label="Yazı rengi"></div>
+            <div class="font-list">
+              <button type="button" data-font="Montserrat" style="font-family:Montserrat;font-weight:700">Montserrat</button>
+              <button type="button" data-font="Playfair Display" style="font-family:'Playfair Display';font-weight:700">Playfair</button>
+              <button type="button" data-font="Bebas Neue" style="font-family:'Bebas Neue'">Bebas</button>
+              <button type="button" data-font="Pacifico" style="font-family:Pacifico">Pacifico</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Desen kütüphanesi -->
+  <div class="modal" id="pattern-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pattern-title">
+    <div class="modal-box">
+      <button type="button" class="modal-close" data-close aria-label="Kapat">×</button>
+      <h2 id="pattern-title">Hazır desenler</h2>
+      <div class="pattern-cats">
+        <button type="button" class="chip" data-pattern-cat="">Tümü</button>
+        <% [...new Set(editorData.patterns.map(p => p.category))].forEach(c => { %>
+          <button type="button" class="chip" data-pattern-cat="<%= c %>"><%= c %></button>
+        <% }) %>
+      </div>
+      <div class="pattern-grid" id="pattern-grid"></div>
+    </div>
+  </div>
+
+  <!-- Karşılaştırma -->
+  <div class="modal" id="compare-modal" hidden role="dialog" aria-modal="true" aria-labelledby="compare-title">
+    <div class="modal-box">
+      <button type="button" class="modal-close" data-close aria-label="Kapat">×</button>
+      <h2 id="compare-title">Aynı tasarım, farklı baskı</h2>
+      <p class="muted">Tasarımınızın bu ürün ve renkte her teknikle nasıl duracağını karşılaştırın.</p>
+      <div class="compare-grid" id="compare-grid"></div>
+    </div>
+  </div>
+
+  <!-- Teklif formu -->
+  <div class="modal" id="quote-modal" hidden role="dialog" aria-modal="true" aria-labelledby="quote-title">
+    <div class="modal-box narrow">
+      <button type="button" class="modal-close" data-close aria-label="Kapat">×</button>
+      <form id="quote-form" novalidate>
+        <h2 id="quote-title">Teklif iste</h2>
+        <div class="quote-layout">
+          <div>
+            <img id="quote-preview" alt="Tasarım önizlemesi">
+            <p class="muted" id="quote-summary" style="font-size:.82rem;margin-top:8px"></p>
+          </div>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="q-name">Ad soyad *</label>
+              <input type="text" id="q-name" name="customer_name" maxlength="80" autocomplete="name" required>
+              <span class="field-error" data-error-for="customer_name"></span>
+            </div>
+            <div class="field">
+              <label for="q-phone">Telefon *</label>
+              <input type="tel" id="q-phone" name="phone" maxlength="20" autocomplete="tel" placeholder="05xx xxx xx xx" required>
+              <span class="field-error" data-error-for="phone"></span>
+            </div>
+            <div class="field">
+              <label for="q-email">E-posta</label>
+              <input type="email" id="q-email" name="email" maxlength="120" autocomplete="email">
+              <span class="field-error" data-error-for="email"></span>
+            </div>
+            <div class="field">
+              <label for="q-qty">Adet *</label>
+              <input type="number" id="q-qty" name="quantity" min="1" max="100000" value="1" required>
+              <span class="field-error" data-error-for="quantity"></span>
+            </div>
+            <div class="field">
+              <label for="q-sizes">Beden dağılımı</label>
+              <input type="text" id="q-sizes" name="sizes" maxlength="200" placeholder="Ör. 2 M, 3 L">
+              <span class="field-error" data-error-for="sizes"></span>
+            </div>
+            <div class="field full">
+              <label for="q-note">Not</label>
+              <textarea id="q-note" name="note" maxlength="1000" placeholder="Teslim tarihi, kumaş tercihi vb."></textarea>
+              <span class="field-error" data-error-for="note"></span>
+            </div>
+            <div class="field full">
+              <label class="check" style="margin:0"><input type="checkbox" name="kvkk"> <span><a href="/kvkk" target="_blank">KVKK aydınlatma metnini</a> okudum, bilgilerimin teklif için işlenmesini onaylıyorum. *</span></label>
+              <span class="field-error" data-error-for="kvkk"></span>
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-primary btn-block">Teklif iste</button>
+              <button type="button" class="btn btn-whatsapp btn-block" id="quote-wa" style="margin-top:8px">Formu doldurmadan WhatsApp'tan yaz</button>
+              <p class="general-error" id="quote-general-error"></p>
+            </div>
+          </div>
+        </div>
+      </form>
+      <div id="quote-success" class="success-box" hidden>
+        <h2>Talebiniz alındı</h2>
+        <p>Talep numaranız</p>
+        <div class="no" id="quote-no"></div>
+        <p class="muted">En kısa sürede sizinle iletişime geçeceğiz. Dilerseniz talebinizi WhatsApp'tan da iletebilirsiniz.</p>
+        <div class="hero-actions" style="justify-content:center">
+          <button type="button" class="btn btn-whatsapp" id="quote-whatsapp">WhatsApp'a gönder</button>
+          <button type="button" class="btn" data-close>Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+<%- include('../partials/footer') %>
+<script type="application/json" id="editor-data"><%- JSON.stringify(editorData).replace(/</g, '\\u003c') %></script>
+<script src="/vendor/fabric.min.js?v=6.9.1" defer></script>
+<script src="/js/garments.js?v=3" defer></script>
+<script src="/js/effects.js?v=3" defer></script>
+<script src="/js/editor.js?v=4" defer></script>
+<script src="/js/thumbs.js?v=2" defer></script>
+</body>
+</html>

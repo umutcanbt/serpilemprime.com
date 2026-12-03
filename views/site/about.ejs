@@ -1,0 +1,47 @@
+<%- include('../partials/head', { page: 'about' }) %>
+<%- include('../partials/header') %>
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Hakkımızda</span>
+      <h1><%= settings.about_title %></h1>
+    </div>
+  </section>
+  <section class="section" style="padding-top:44px">
+    <div class="container about-grid">
+      <div>
+        <div class="prose">
+          <% String(settings.about_text || '').split(/\n\s*\n/).filter(Boolean).forEach(par => { %>
+            <p><%= par.trim() %></p>
+          <% }) %>
+        </div>
+        <div class="values">
+          <div class="value"><strong>Önce gör</strong><span>Baskı önizleme ekranı ile tasarımınızı sipariş öncesinde ürün üzerinde görün.</span></div>
+          <div class="value"><strong>5 teknik</strong><span>Flok, varak, su bazlı, DTF/serigrafi ve dijital baskı.</span></div>
+          <div class="value"><strong>Her ölçek</strong><span>Bireysel siparişlerden üretici ve butiklerin toplu işlerine.</span></div>
+        </div>
+        <% if (settings.maps_embed) { %>
+          <div class="map-embed"><iframe src="<%= settings.maps_embed %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Konum haritası"></iframe></div>
+        <% } %>
+      </div>
+      <aside class="contact-card">
+        <h3>İletişim</h3>
+        <ul class="contact-list">
+          <% if (settings.phone) { %><li><span>Telefon</span><a href="tel:<%= settings.phone.replace(/[^\d+]/g, '') %>"><%= settings.phone %></a></li><% } %>
+          <% if (settings.whatsapp) { %><li><span>WhatsApp</span><a href="https://wa.me/<%= settings.whatsapp %>" target="_blank" rel="noopener">+<%= settings.whatsapp %></a></li><% } %>
+          <% if (settings.email) { %><li><span>E-posta</span><a href="mailto:<%= settings.email %>"><%= settings.email %></a></li><% } %>
+          <% if (settings.instagram) { %><li><span>Instagram</span><a href="https://instagram.com/<%= settings.instagram %>" target="_blank" rel="noopener">@<%= settings.instagram %></a></li><% } %>
+          <% if (settings.address) { %><li><span>Adres</span><%= settings.address %></li><% } %>
+          <% if (settings.working_hours) { %><li><span>Çalışma saatleri</span><%= settings.working_hours %></li><% } %>
+          <% if (!settings.phone && !settings.whatsapp && !settings.email && !settings.address) { %>
+            <li><span>Bilgi</span>İletişim bilgileri yakında eklenecek. Önizleme ekranından teklif isteyebilirsiniz.</li>
+          <% } %>
+        </ul>
+        <a href="/tasarla" class="btn btn-primary btn-block">Tasarımını önizle</a>
+      </aside>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>
+</body>
+</html>

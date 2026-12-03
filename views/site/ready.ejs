@@ -1,0 +1,66 @@
+<%- include('../partials/head', { page: 'ready' }) %>
+<%- include('../partials/header') %>
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Hazır Ürünler</span>
+      <h1>Hazır tasarımlar, senin rengin ve bedenin</h1>
+      <p>Atölyemizin hazırladığı baskılı ürünler. Rengi ve bedeni seç, WhatsApp'tan tek mesajla sipariş ver ya da önizlemede kendine göre düzenle.</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:40px">
+    <div class="container">
+      <% if (items.length) { %>
+      <div class="ready-grid">
+        <% items.forEach(r => {
+             const colors = colorsByProduct[r.product_id] || [];
+             const def = colors.find(c => c.id === r.default_color_id) || colors[0];
+             const sizes = String(r.sizes || '').split(',').map(s => s.trim()).filter(Boolean);
+        %>
+          <article class="ready-card" id="urun-<%= r.id %>" data-ready-id="<%= r.id %>" data-color-id="<%= def ? def.id : '' %>">
+            <div class="ready-visual"><canvas width="600" height="700" role="img" aria-label="<%= r.title %> önizlemesi"></canvas></div>
+            <div class="ready-body">
+              <div class="ready-meta"><span class="tag"><%= r.technique_name %></span><span class="tag"><%= r.product_name %></span></div>
+              <h3><%= r.title %></h3>
+              <% if (r.description) { %><p class="muted"><%= r.description %></p><% } %>
+              <div class="ready-price"><%= r.price ? Number(r.price).toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' }) : 'Fiyat için WhatsApp\'tan yazın' %></div>
+              <% if (colors.length) { %>
+              <div class="ready-row">
+                <span class="option-label">Renk: <strong class="ready-color-name"><%= def ? def.name : '' %></strong></span>
+                <div class="swatches">
+                  <% colors.forEach(c => { %>
+                    <button type="button" class="swatch <%= def && c.id === def.id ? 'is-active' : '' %>" data-color-id="<%= c.id %>" style="--swatch:<%= c.hex %>" title="<%= c.name %>" aria-label="<%= c.name %>"></button>
+                  <% }) %>
+                </div>
+              </div>
+              <% } %>
+              <div class="ready-row ready-inputs">
+                <label>Beden
+                  <select name="size"><% sizes.forEach(s => { %><option><%= s %></option><% }) %></select>
+                </label>
+                <label>Adet
+                  <input type="number" name="qty" value="1" min="1" max="1000">
+                </label>
+              </div>
+              <div class="ready-actions">
+                <a class="btn btn-whatsapp ready-whatsapp" href="#" target="_blank" rel="noopener">WhatsApp'tan sipariş ver</a>
+                <a class="btn ready-edit" href="/tasarla">Önizlemede düzenle</a>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+      <% } else { %>
+        <div class="empty">Henüz hazır ürün eklenmemiş. <a href="/tasarla">Kendi tasarımını oluştur</a></div>
+      <% } %>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>
+<script type="application/json" id="ready-data"><%- JSON.stringify(readyData).replace(/</g, '\\u003c') %></script>
+<script src="/js/garments.js?v=3" defer></script>
+<script src="/js/effects.js?v=2" defer></script>
+<script src="/js/scene.js?v=2" defer></script>
+<script src="/js/ready.js?v=1" defer></script>
+</body>
+</html>

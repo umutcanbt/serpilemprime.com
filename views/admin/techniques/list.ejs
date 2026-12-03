@@ -1,0 +1,22 @@
+<%- include('../partials/top') %>
+<div class="admin-top">
+  <div><button class="btn btn-sm admin-menu-toggle" type="button">☰ Menü</button><h1>Baskı teknikleri</h1><p>Adı ve açıklamaları düzenlenebilir; görsel efekt koda bağlıdır. Sunmadığınız tekniği pasife alabilirsiniz.</p></div>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Sıra</th><th>Teknik</th><th>Efekt</th><th>Kısa açıklama</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+      <% items.forEach(t => { %>
+        <tr>
+          <td><%= t.sort_order %></td>
+          <td><strong><%= t.name %></strong></td>
+          <td><code><%= t.effect %></code></td>
+          <td><%= t.short_description %></td>
+          <td><span class="pill <%= t.is_active ? 'on' : '' %>"><%= t.is_active ? 'Aktif' : 'Pasif' %></span></td>
+          <td><div class="actions-cell"><a class="btn btn-sm" href="/admin/teknikler/<%= t.id %>">Düzenle</a></div></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/bottom') %>

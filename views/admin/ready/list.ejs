@@ -1,0 +1,36 @@
+<%- include('../partials/top') %>
+<div class="admin-top">
+  <div><button class="btn btn-sm admin-menu-toggle" type="button">☰ Menü</button><h1>Hazır ürünler</h1><p>Hazır Ürünler sayfasındaki ürün + desen + teknik kombinasyonları. Müşteri renk, beden ve adet seçip WhatsApp'tan sipariş verir.</p></div>
+  <a class="btn btn-primary" href="/admin/hazir-urunler/yeni">+ Yeni hazır ürün</a>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Desen</th><th>Başlık</th><th>Ürün</th><th>Teknik</th><th>Varsayılan renk</th><th>Bedenler</th><th>Fiyat</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+      <% items.forEach(r => { %>
+        <tr>
+          <td><% if (r.pattern_image) { %><img class="thumb" src="<%= r.pattern_image %>" alt="" loading="lazy"><% } %></td>
+          <td><strong><%= r.title %></strong></td>
+          <td><%= r.product_name %></td>
+          <td><%= r.technique_name %><%= r.technique_option ? ' · ' + r.technique_option : '' %></td>
+          <td><% if (r.default_color_hex) { %><span class="dot" style="background:<%= r.default_color_hex %>"></span><%= r.default_color_name %><% } else { %>—<% } %></td>
+          <td><%= r.sizes %></td>
+          <td><%= r.price ? Number(r.price).toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' }) : '—' %></td>
+          <td><span class="pill <%= r.is_active ? 'on' : '' %>"><%= r.is_active ? 'Aktif' : 'Pasif' %></span></td>
+          <td>
+            <div class="actions-cell">
+              <a class="btn btn-sm" href="/hazir-urunler#urun-<%= r.id %>" target="_blank">Gör</a>
+              <a class="btn btn-sm" href="/admin/hazir-urunler/<%= r.id %>">Düzenle</a>
+              <form class="inline" method="post" action="/admin/hazir-urunler/<%= r.id %>/sil" data-confirm="&quot;<%= r.title %>&quot; silinsin mi?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-sm btn-danger" type="submit">Sil</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!items.length) { %><tr><td colspan="9" class="empty">Henüz hazır ürün yok.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/bottom') %>

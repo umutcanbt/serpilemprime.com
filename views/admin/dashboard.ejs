@@ -1,0 +1,47 @@
+<%- include('partials/top') %>
+<div class="admin-top">
+  <div><button class="btn btn-sm admin-menu-toggle" type="button">☰ Menü</button><h1>Hoş geldiniz, <%= adminName %></h1><p>Teklif taleplerini ve site içeriğini buradan yönetebilirsiniz.</p></div>
+  <a href="/tasarla" class="btn" target="_blank" rel="noopener">Önizleme ekranını aç ↗</a>
+</div>
+<div class="stats">
+  <a class="stat" href="/admin/talepler?durum=yeni"><strong><%= stats.yeni || 0 %></strong><span>Yeni talep</span></a>
+  <a class="stat" href="/admin/talepler"><strong><%= stats.total %></strong><span>Toplam talep</span></a>
+  <a class="stat" href="/admin/desenler"><strong><%= counts.patterns %></strong><span>Desen</span></a>
+  <a class="stat" href="/admin/referanslar"><strong><%= counts.gallery %></strong><span>Referans</span></a>
+</div>
+<div class="card">
+  <h2>Son teklif talepleri</h2>
+  <% if (latest.length) { %>
+  <div class="table-wrap" style="border:0">
+    <table>
+      <thead><tr><th>No</th><th>Önizleme</th><th>Müşteri</th><th>Ürün / Teknik</th><th>Adet</th><th>Durum</th><th>Tarih</th><th></th></tr></thead>
+      <tbody>
+        <% latest.forEach(r => { %>
+          <tr>
+            <td><strong><%= requestNo(r.id) %></strong></td>
+            <td><% if (r.preview_front) { %><img class="thumb" src="<%= r.preview_front %>" alt=""><% } %></td>
+            <td><%= r.customer_name %><br><small class="muted"><%= r.phone %></small></td>
+            <td><%= r.product_name %> · <%= r.color_name %><br><small><%= r.technique_name %></small></td>
+            <td><%= r.quantity %></td>
+            <td><span class="status status-<%= r.status %>"><%= (statuses.find(s => s.key === r.status) || {}).name %></span></td>
+            <td><small><%= formatDate(r.created_at) %></small></td>
+            <td><a class="btn btn-sm" href="/admin/talepler/<%= r.id %>">Aç</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } else { %>
+    <p class="empty">Henüz teklif talebi yok. Müşteriler önizleme ekranından "Teklif iste" ile talep gönderdiğinde burada görünecek.</p>
+  <% } %>
+</div>
+<div class="card">
+  <h2>Hızlı işlemler</h2>
+  <div class="form-actions" style="margin:0">
+    <a class="btn" href="/admin/desenler/yeni">+ Desen ekle</a>
+    <a class="btn" href="/admin/referanslar/yeni">+ Referans ekle</a>
+    <a class="btn" href="/admin/urunler/yeni">+ Ürün ekle</a>
+    <a class="btn" href="/admin/ayarlar">Temayı değiştir</a>
+  </div>
+</div>
+<%- include('partials/bottom') %>

@@ -1,0 +1,52 @@
+<%- include('../partials/head', { page: 'references' }) %>
+<%- include('../partials/header') %>
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Referanslar</span>
+      <h1>Kumaşa bastığımız işler</h1>
+      <p>Abiye, kot, tişört ve daha fazlası. Tekniğe veya ürüne göre filtreleyin; beğendiğiniz baskıyı kendi tasarımınızla önizlemede deneyin.</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:36px">
+    <div class="container">
+      <div class="filters">
+        <div class="filter-row">
+          <span>Baskı tekniği</span>
+          <a class="chip <%= !selectedTechnique ? 'is-active' : '' %>" href="/referanslar<%= selectedShape ? '?urun=' + selectedShape.key : '' %>">Tümü</a>
+          <% techniques.forEach(t => { %>
+            <a class="chip <%= selectedTechnique && selectedTechnique.id === t.id ? 'is-active' : '' %>" href="/referanslar?teknik=<%= t.effect %><%= selectedShape ? '&urun=' + selectedShape.key : '' %>"><%= t.name %></a>
+          <% }) %>
+        </div>
+        <div class="filter-row">
+          <span>Ürün</span>
+          <a class="chip <%= !selectedShape ? 'is-active' : '' %>" href="/referanslar<%= selectedTechnique ? '?teknik=' + selectedTechnique.effect : '' %>">Tümü</a>
+          <% shapes.forEach(s => { %>
+            <a class="chip <%= selectedShape && selectedShape.key === s.key ? 'is-active' : '' %>" href="/referanslar?urun=<%= s.key %><%= selectedTechnique ? '&teknik=' + selectedTechnique.effect : '' %>"><%= s.name %></a>
+          <% }) %>
+        </div>
+      </div>
+
+      <% if (items.length) { %>
+        <div class="gallery-grid">
+          <% items.forEach(g => { %>
+            <figure class="gallery-item">
+              <a href="<%= g.image_path %>" data-lightbox data-title="<%= g.title %>"><img src="<%= g.image_path %>" alt="<%= g.title %>" loading="lazy"></a>
+              <figcaption>
+                <strong><%= g.title %></strong>
+                <% if (g.description) { %><span><%= g.description %></span><% } %>
+                <% if (g.technique_name) { %><br><span class="tag"><%= g.technique_name %></span><% } %>
+              </figcaption>
+            </figure>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="empty">Bu filtreye uygun referans henüz eklenmemiş. <a href="/referanslar">Tümünü göster</a></div>
+      <% } %>
+    </div>
+  </section>
+  <dialog class="lightbox" id="lightbox"><figure><img alt=""><figcaption></figcaption></figure></dialog>
+</main>
+<%- include('../partials/footer') %>
+</body>
+</html>

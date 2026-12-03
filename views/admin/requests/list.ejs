@@ -1,0 +1,46 @@
+<%- include('../partials/top') %>
+<div class="admin-top">
+  <div><button class="btn btn-sm admin-menu-toggle" type="button">☰ Menü</button><h1>Teklif talepleri</h1><p>Önizleme ekranından gelen tasarım ve teklif talepleri.</p></div>
+</div>
+<form class="filters" method="get" action="/admin/talepler">
+  <a class="chip <%= !status ? 'is-active' : '' %>" href="/admin/talepler">Tümü</a>
+  <% statuses.forEach(s => { %>
+    <a class="chip <%= status === s.key ? 'is-active' : '' %>" href="/admin/talepler?durum=<%= s.key %>"><%= s.name %></a>
+  <% }) %>
+  <% if (status) { %><input type="hidden" name="durum" value="<%= status %>"><% } %>
+  <input type="text" name="q" value="<%= q || '' %>" placeholder="Ad, telefon, e-posta veya no ara">
+  <button class="btn btn-sm" type="submit">Ara</button>
+</form>
+<% if (items.length) { %>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>No</th><th>Önizleme</th><th>Müşteri</th><th>Ürün / Renk</th><th>Teknik</th><th>Adet</th><th>Durum</th><th>Tarih</th><th></th></tr></thead>
+    <tbody>
+      <% items.forEach(r => { %>
+        <tr>
+          <td><strong><%= requestNo(r.id) %></strong></td>
+          <td><% if (r.preview_front) { %><img class="thumb" src="<%= r.preview_front %>" alt=""><% } %></td>
+          <td><%= r.customer_name %><br><small class="muted"><%= r.phone %></small></td>
+          <td><span class="dot" style="background:<%= r.color_hex %>"></span><%= r.product_name %> · <%= r.color_name %></td>
+          <td><%= r.technique_name %></td>
+          <td><%= r.quantity %></td>
+          <td><span class="status status-<%= r.status %>"><%= (statuses.find(s => s.key === r.status) || {}).name %></span></td>
+          <td><small><%= formatDate(r.created_at) %></small></td>
+          <td>
+            <div class="actions-cell">
+              <a class="btn btn-sm" href="/admin/talepler/<%= r.id %>">Düzenle</a>
+              <form class="inline" method="post" action="/admin/talepler/<%= r.id %>/sil" data-confirm="<%= requestNo(r.id) %> numaralı talep silinsin mi? Bu işlem geri alınamaz.">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-sm btn-danger" type="submit">Sil</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } else { %>
+  <div class="card empty">Bu filtreye uygun talep bulunamadı.</div>
+<% } %>
+<%- include('../partials/bottom') %>

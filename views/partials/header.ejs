@@ -1,0 +1,20 @@
+<a class="skip-link" href="#main">İçeriğe geç</a>
+<% if (isAdmin) { %>
+<div class="admin-bar">Yönetici olarak görüntülüyorsunuz · Tema: <strong><%= theme %></strong> · <a href="/admin">Panele dön</a></div>
+<% } %>
+<header class="site-header">
+  <div class="container header-inner">
+    <%- include('logo') %>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <span></span><span></span><span></span><span class="sr-only">Menüyü aç</span>
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label="Ana menü">
+      <a href="/" class="<%= currentPath === '/' ? 'is-active' : '' %>">Ana Sayfa</a>
+      <a href="/tasarla" class="<%= currentPath === '/tasarla' ? 'is-active' : '' %>">Baskı Önizleme</a>
+      <a href="/hazir-urunler" class="<%= currentPath === '/hazir-urunler' ? 'is-active' : '' %>">Hazır Ürünler</a>
+      <a href="/referanslar" class="<%= currentPath === '/referanslar' ? 'is-active' : '' %>">Referanslar</a>
+      <a href="/hakkimizda" class="<%= currentPath === '/hakkimizda' ? 'is-active' : '' %>">Hakkımızda</a>
+      <a href="/tasarla" class="btn btn-primary btn-sm nav-cta">Hemen Tasarla</a>
+    </nav>
+  </div>
+</header>

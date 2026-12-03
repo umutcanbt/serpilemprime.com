@@ -1,0 +1,33 @@
+<%
+  const themeFonts = {
+    butik: 'family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&family=Pacifico',
+    sokak: 'family=Bebas+Neue&family=Space+Grotesk:wght@400;500;600;700&family=Pacifico',
+    minimal: 'family=Inter:wght@300;400;500;600;700&family=Pacifico'
+  };
+  // Pacifico hem logoda hem editörde kullanılır, temalarla birlikte zaten yükleniyor
+  const editorFonts = 'family=Montserrat:wght@700&family=Playfair+Display:wght@700' + (theme === 'sokak' ? '' : '&family=Bebas+Neue');
+  const pageTitle = locals.title ? `${locals.title} | ${settings.site_title}` : `${settings.site_title} — ${settings.tagline || 'Baskı Önizleme'}`;
+  const themeColor = { butik: '#F6F1E7', sokak: '#0E0E10', minimal: '#FFFFFF' }[theme];
+%><!DOCTYPE html>
+<html lang="tr" data-theme="<%= theme %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= pageTitle %></title>
+  <meta name="description" content="<%= locals.description || '' %>">
+  <% if (siteUrl) { %><link rel="canonical" href="<%= siteUrl + currentPath %>"><% } %>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="<%= pageTitle %>">
+  <meta property="og:description" content="<%= locals.description || '' %>">
+  <meta property="og:locale" content="tr_TR">
+  <% if (siteUrl) { %><meta property="og:image" content="<%= siteUrl %>/seed/gallery/is-02.jpg"><% } %>
+  <meta name="theme-color" content="<%= themeColor %>">
+  <link rel="icon" href="/img/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/img/favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?<%= themeFonts[theme] %><%= locals.editorFonts ? '&' + editorFonts : '' %>&display=swap">
+  <link rel="stylesheet" href="/css/site.css?v=6">
+</head>
+<body class="page-<%= locals.page || 'default' %>">

@@ -1,0 +1,15 @@
+<%- include('../partials/head', { page: 'error', description: '' }) %>
+<%- include('../partials/header') %>
+<main id="main">
+  <section class="section error-page">
+    <div class="container">
+      <div class="error-code"><%= code %></div>
+      <h1 style="font-size:2rem"><%= title %></h1>
+      <p class="muted"><%= message %></p>
+      <a href="/" class="btn btn-primary">Ana sayfaya dön</a>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>
+</body>
+</html>

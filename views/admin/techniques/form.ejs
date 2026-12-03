@@ -1,0 +1,36 @@
+<%- include('../partials/top') %>
+<% const err = (n) => errors && errors[n] ? 'has-error' : ''; %>
+<div class="admin-top">
+  <div><button class="btn btn-sm admin-menu-toggle" type="button">☰ Menü</button><h1><%= item.name %></h1><p>Efekt anahtarı: <code><%= item.effect %></code></p></div>
+  <a class="btn" href="/admin/teknikler">← Teknikler</a>
+</div>
+<form class="card" method="post" action="/admin/teknikler/<%= item.id %>" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="form-grid">
+    <div class="field <%= err('name') %>">
+      <label for="name">Teknik adı</label>
+      <input type="text" id="name" name="name" value="<%= item.name %>" maxlength="60" required>
+      <%- include('../partials/field-error', { name: 'name' }) %>
+    </div>
+    <div class="field <%= err('sort_order') %>">
+      <label for="sort_order">Sıra</label>
+      <input type="number" id="sort_order" name="sort_order" value="<%= item.sort_order %>" min="0" max="9999">
+    </div>
+    <div class="field full <%= err('short_description') %>">
+      <label for="short_description">Kısa açıklama</label>
+      <input type="text" id="short_description" name="short_description" value="<%= item.short_description %>" maxlength="200" required>
+      <%- include('../partials/field-error', { name: 'short_description' }) %>
+    </div>
+    <div class="field full <%= err('description') %>">
+      <label for="description">Detaylı açıklama</label>
+      <textarea id="description" name="description" maxlength="2000"><%= item.description || '' %></textarea>
+    </div>
+    <div class="field full <%= err('best_for') %>">
+      <label for="best_for">İdeal kullanım</label>
+      <input type="text" id="best_for" name="best_for" value="<%= item.best_for || '' %>" maxlength="200">
+    </div>
+    <label class="check"><input type="checkbox" name="is_active" <%= item.is_active ? 'checked' : '' %>> Aktif</label>
+  </div>
+  <div class="form-actions"><button type="submit" class="btn btn-primary">Kaydet</button></div>
+</form>
+<%- include('../partials/bottom') %>

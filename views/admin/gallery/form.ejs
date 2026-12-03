@@ -1,0 +1,53 @@
+<%- include('../partials/top') %>
+<% const err = (n) => errors && errors[n] ? 'has-error' : ''; const isNew = !item.id; %>
+<div class="admin-top">
+  <div><button class="btn btn-sm admin-menu-toggle" type="button">☰ Menü</button><h1><%= isNew ? 'Yeni referans' : item.title %></h1></div>
+  <a class="btn" href="/admin/referanslar">← Referanslar</a>
+</div>
+<form class="card" method="post" action="<%= isNew ? '/admin/referanslar' : '/admin/referanslar/' + item.id %>" enctype="multipart/form-data" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="form-grid">
+    <div class="field full <%= err('title') %>">
+      <label for="title">Başlık</label>
+      <input type="text" id="title" name="title" value="<%= item.title || '' %>" maxlength="120" required>
+      <%- include('../partials/field-error', { name: 'title' }) %>
+    </div>
+    <div class="field full <%= err('description') %>">
+      <label for="description">Açıklama</label>
+      <textarea id="description" name="description" maxlength="500"><%= item.description || '' %></textarea>
+      <%- include('../partials/field-error', { name: 'description' }) %>
+    </div>
+    <div class="field <%= err('technique_id') %>">
+      <label for="technique_id">Baskı tekniği</label>
+      <select id="technique_id" name="technique_id">
+        <option value="">— Belirtilmedi —</option>
+        <% techniques.forEach(t => { %><option value="<%= t.id %>" <%= String(item.technique_id) === String(t.id) ? 'selected' : '' %>><%= t.name %></option><% }) %>
+      </select>
+    </div>
+    <div class="field <%= err('product_shape') %>">
+      <label for="product_shape">Ürün türü</label>
+      <select id="product_shape" name="product_shape">
+        <option value="">— Belirtilmedi —</option>
+        <% shapes.forEach(s => { %><option value="<%= s.key %>" <%= item.product_shape === s.key ? 'selected' : '' %>><%= s.name %></option><% }) %>
+      </select>
+      <%- include('../partials/field-error', { name: 'product_shape' }) %>
+    </div>
+    <div class="field full <%= err('image') %>">
+      <label for="image">Fotoğraf <%= isNew ? '' : '(değiştirmek için yeni dosya seçin)' %></label>
+      <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/webp" data-preview="image-preview">
+      <span class="hint">JPG, PNG veya WEBP · en fazla 6 MB. Dikey (4:5) fotoğraflar en iyi görünür.</span>
+      <%- include('../partials/field-error', { name: 'image' }) %>
+      <img id="image-preview" class="img-preview" src="<%= item.image_path || '' %>" alt="" <%= item.image_path ? '' : 'hidden' %>>
+    </div>
+    <div class="field <%= err('sort_order') %>">
+      <label for="sort_order">Sıra</label>
+      <input type="number" id="sort_order" name="sort_order" value="<%= item.sort_order || 0 %>" min="0" max="9999">
+      <%- include('../partials/field-error', { name: 'sort_order' }) %>
+    </div>
+    <div class="field" style="justify-content:flex-end">
+      <label class="check"><input type="checkbox" name="is_featured" <%= item.is_featured ? 'checked' : '' %>> Ana sayfada göster</label>
+    </div>
+  </div>
+  <div class="form-actions"><button type="submit" class="btn btn-primary"><%= isNew ? 'Referansı ekle' : 'Kaydet' %></button></div>
+</form>
+<%- include('../partials/bottom') %>

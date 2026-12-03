@@ -1,0 +1,94 @@
+<%- include('../partials/top') %>
+<%
+  let design = null;
+  try { design = item.design_json ? JSON.parse(item.design_json) : null; } catch (e) { design = null; }
+  const err = (n) => errors && errors[n] ? 'has-error' : '';
+%>
+<div class="admin-top">
+  <div><button class="btn btn-sm admin-menu-toggle" type="button">☰ Menü</button><h1>Talep <%= requestNo(item.id) %></h1><p><%= formatDate(item.created_at) %> tarihinde oluşturuldu</p></div>
+  <div class="form-actions" style="margin:0">
+    <% const wa = String(item.phone || '').replace(/\D/g, '').replace(/^0/, '90').replace(/^5/, '905'); %>
+    <a class="btn" href="https://wa.me/<%= wa %>?text=<%= encodeURIComponent('Merhaba ' + item.customer_name + ', ' + settings.site_title + ' olarak ' + requestNo(item.id) + ' numaralı talebiniz hakkında yazıyoruz.') %>" target="_blank" rel="noopener">WhatsApp'tan yaz</a>
+    <a class="btn" href="/admin/talepler">← Listeye dön</a>
+  </div>
+</div>
+<div class="detail-grid">
+  <div>
+    <div class="card">
+      <h2>Tasarım önizlemesi</h2>
+      <div class="previews">
+        <% if (item.preview_front) { %><figure><a href="<%= item.preview_front %>" target="_blank"><img src="<%= item.preview_front %>" alt="Ön yüz"></a><figcaption><%= design && design.mainSide === 'back' ? 'Arka yüz' : 'Ön yüz' %></figcaption></figure><% } %>
+        <% if (item.preview_back) { %><figure><a href="<%= item.preview_back %>" target="_blank"><img src="<%= item.preview_back %>" alt="Arka yüz"></a><figcaption>Arka yüz</figcaption></figure><% } %>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Sipariş bilgileri</h2>
+      <dl class="meta">
+        <dt>Ürün</dt><dd><%= item.product_name %></dd>
+        <dt>Renk</dt><dd><span class="dot" style="background:<%= item.color_hex %>"></span><%= item.color_name %> (<%= item.color_hex %>)</dd>
+        <dt>Baskı tekniği</dt><dd><%= item.technique_name %><%= item.technique_option ? ' · ' + item.technique_option : '' %></dd>
+        <% if (design && design.sides) { ['front', 'back'].forEach(side => { const list = design.sides[side] || []; if (!list.length) return; %>
+          <dt><%= side === 'front' ? 'Ön yüz' : 'Arka yüz' %></dt>
+          <dd><% list.forEach(o => { %><div><%= o.type === 'text' ? '"' + o.text + '" (' + o.font + ')' : (o.title || o.source) %> — <%= o.widthCm %> × <%= o.heightCm %> cm<%= o.angle ? ', ' + o.angle + '°' : '' %></div><% }) %></dd>
+        <% }) } %>
+        <dt>KVKK onayı</dt><dd><%= item.kvkk_approved ? 'Var' : 'Yok' %></dd>
+        <% if (item.updated_at) { %><dt>Son güncelleme</dt><dd><%= formatDate(item.updated_at) %></dd><% } %>
+      </dl>
+    </div>
+  </div>
+
+  <form class="card" method="post" action="/admin/talepler/<%= item.id %>" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <h2>Müşteri ve durum</h2>
+    <div class="form-grid">
+      <div class="field full <%= err('status') %>">
+        <label for="status">Durum</label>
+        <select id="status" name="status">
+          <% statuses.forEach(s => { %><option value="<%= s.key %>" <%= item.status === s.key ? 'selected' : '' %>><%= s.name %></option><% }) %>
+        </select>
+        <%- include('../partials/field-error', { name: 'status' }) %>
+      </div>
+      <div class="field <%= err('customer_name') %>">
+        <label for="customer_name">Ad soyad</label>
+        <input type="text" id="customer_name" name="customer_name" value="<%= item.customer_name %>" maxlength="80" required>
+        <%- include('../partials/field-error', { name: 'customer_name' }) %>
+      </div>
+      <div class="field <%= err('phone') %>">
+        <label for="phone">Telefon</label>
+        <input type="tel" id="phone" name="phone" value="<%= item.phone %>" maxlength="20" required>
+        <%- include('../partials/field-error', { name: 'phone' }) %>
+      </div>
+      <div class="field <%= err('email') %>">
+        <label for="email">E-posta</label>
+        <input type="email" id="email" name="email" value="<%= item.email || '' %>" maxlength="120">
+        <%- include('../partials/field-error', { name: 'email' }) %>
+      </div>
+      <div class="field <%= err('quantity') %>">
+        <label for="quantity">Adet</label>
+        <input type="number" id="quantity" name="quantity" value="<%= item.quantity %>" min="1" max="100000" required>
+        <%- include('../partials/field-error', { name: 'quantity' }) %>
+      </div>
+      <div class="field full <%= err('sizes') %>">
+        <label for="sizes">Beden dağılımı</label>
+        <input type="text" id="sizes" name="sizes" value="<%= item.sizes || '' %>" maxlength="200">
+      </div>
+      <div class="field full <%= err('note') %>">
+        <label for="note">Müşteri notu</label>
+        <textarea id="note" name="note" maxlength="1000"><%= item.note || '' %></textarea>
+      </div>
+      <div class="field full <%= err('admin_note') %>">
+        <label for="admin_note">Admin notu <span class="hint">(müşteri görmez — fiyat, termin vb.)</span></label>
+        <textarea id="admin_note" name="admin_note" maxlength="2000"><%= item.admin_note || '' %></textarea>
+        <%- include('../partials/field-error', { name: 'admin_note' }) %>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Kaydet</button>
+    </div>
+  </form>
+</div>
+<form method="post" action="/admin/talepler/<%= item.id %>/sil" data-confirm="Bu talep ve önizleme görselleri kalıcı olarak silinsin mi?" style="margin-top:18px">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <button type="submit" class="btn btn-danger">Talebi sil</button>
+</form>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,54 @@
+<%- include('partials/top') %>
+<% const err = (n) => errors && errors[n] ? 'has-error' : ''; const v = (k) => values[k] || ''; %>
+<div class="admin-top">
+  <div><button class="btn btn-sm admin-menu-toggle" type="button">☰ Menü</button><h1>Site ayarları & tema</h1><p>Burada seçilen tema sitenin varsayılan temasıdır; sitede tema seçme menüsü yoktur. Sunum/demo için adrese <code>?tema=butik</code>, <code>?tema=sokak</code> veya <code>?tema=minimal</code> eklenebilir (oturum boyunca geçerli); <code>?tema=varsayilan</code> buradaki temaya döndürür.</p></div>
+</div>
+<form method="post" action="/admin/ayarlar" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="card">
+    <h2>Tema</h2>
+    <div class="theme-cards">
+      <% themes.forEach(t => { %>
+        <label class="theme-card">
+          <input type="radio" name="theme" value="<%= t.key %>" <%= v('theme') === t.key ? 'checked' : '' %>>
+          <div class="theme-sample sample-<%= t.key %>"><span class="t">Kumaşa imza at.</span><span class="b">Hemen Tasarla</span></div>
+          <div class="theme-info"><strong><%= t.name %></strong><%= t.desc %><br><a href="/?tema=<%= t.key %>" target="_blank" rel="noopener">Önizle ↗</a> · <code>?tema=<%= t.key %></code></div>
+        </label>
+      <% }) %>
+    </div>
+    <%- include('partials/field-error', { name: 'theme' }) %>
+  </div>
+
+  <div class="card">
+    <h2>Genel ve ana sayfa</h2>
+    <div class="form-grid">
+      <div class="field <%= err('site_title') %>"><label for="site_title">Site adı</label><input type="text" id="site_title" name="site_title" value="<%= v('site_title') %>" maxlength="80"><%- include('partials/field-error', { name: 'site_title' }) %></div>
+      <div class="field <%= err('tagline') %>"><label for="tagline">Slogan</label><input type="text" id="tagline" name="tagline" value="<%= v('tagline') %>" maxlength="120"></div>
+      <div class="field full <%= err('hero_title') %>"><label for="hero_title">Ana başlık</label><input type="text" id="hero_title" name="hero_title" value="<%= v('hero_title') %>" maxlength="120"><%- include('partials/field-error', { name: 'hero_title' }) %></div>
+      <div class="field full <%= err('hero_subtitle') %>"><label for="hero_subtitle">Ana sayfa açıklaması</label><textarea id="hero_subtitle" name="hero_subtitle" maxlength="500"><%= v('hero_subtitle') %></textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Hakkımızda</h2>
+    <div class="form-grid">
+      <div class="field full <%= err('about_title') %>"><label for="about_title">Başlık</label><input type="text" id="about_title" name="about_title" value="<%= v('about_title') %>" maxlength="120"><%- include('partials/field-error', { name: 'about_title' }) %></div>
+      <div class="field full <%= err('about_text') %>"><label for="about_text">Metin</label><textarea id="about_text" name="about_text" rows="9" maxlength="5000"><%= v('about_text') %></textarea><span class="hint">Paragrafları boş satırla ayırın.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>İletişim</h2>
+    <div class="form-grid">
+      <div class="field <%= err('phone') %>"><label for="phone">Telefon</label><input type="text" id="phone" name="phone" value="<%= v('phone') %>" maxlength="30" placeholder="0212 000 00 00"></div>
+      <div class="field <%= err('whatsapp') %>"><label for="whatsapp">WhatsApp numarası</label><input type="text" id="whatsapp" name="whatsapp" value="<%= v('whatsapp') %>" maxlength="20" placeholder="905321234567"><span class="hint">Önizleme ekranındaki "WhatsApp" butonu bu numaraya yazar. Boş bırakılırsa kişi seçtirilir.</span><%- include('partials/field-error', { name: 'whatsapp' }) %></div>
+      <div class="field <%= err('email') %>"><label for="email">E-posta</label><input type="email" id="email" name="email" value="<%= v('email') %>" maxlength="120"><%- include('partials/field-error', { name: 'email' }) %></div>
+      <div class="field <%= err('instagram') %>"><label for="instagram">Instagram kullanıcı adı</label><input type="text" id="instagram" name="instagram" value="<%= v('instagram') %>" maxlength="60" placeholder="serpilemprime"><%- include('partials/field-error', { name: 'instagram' }) %></div>
+      <div class="field full <%= err('address') %>"><label for="address">Adres</label><input type="text" id="address" name="address" value="<%= v('address') %>" maxlength="300"></div>
+      <div class="field <%= err('working_hours') %>"><label for="working_hours">Çalışma saatleri</label><input type="text" id="working_hours" name="working_hours" value="<%= v('working_hours') %>" maxlength="120" placeholder="Pzt–Cmt 09:00–19:00"></div>
+      <div class="field <%= err('maps_embed') %>"><label for="maps_embed">Google Maps yerleştirme adresi</label><input type="text" id="maps_embed" name="maps_embed" value="<%= v('maps_embed') %>" maxlength="1000" placeholder="https://www.google.com/maps/embed?pb=..."><span class="hint">Google Maps → Paylaş → Harita yerleştir → src="..." içindeki adres.</span><%- include('partials/field-error', { name: 'maps_embed' }) %></div>
+    </div>
+  </div>
+  <div class="form-actions"><button type="submit" class="btn btn-primary">Ayarları kaydet</button></div>
+</form>
+<%- include('partials/bottom') %>

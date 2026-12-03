@@ -1,0 +1,179 @@
+<%- include('../partials/head', { page: 'home' }) %>
+<%- include('../partials/header') %>
+<main id="main">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><%= settings.tagline %></span>
+        <h1><%= settings.hero_title %></h1>
+        <p class="lead"><%= settings.hero_subtitle %></p>
+        <div class="hero-actions">
+          <a href="/tasarla" class="btn btn-primary">Hemen Tasarla</a>
+          <a href="#teknikler" class="btn">Baskı teknikleri</a>
+        </div>
+        <div class="hero-points">
+          <div><strong><%= techniques.length %></strong>baskı tekniği</div>
+          <div><strong><%= products.length %></strong>ürün kalıbı</div>
+          <div><strong>cm</strong>gerçek ölçüde yerleşim</div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-stage">
+          <canvas id="hero-canvas" width="900" height="1050" aria-label="Aynı tasarımın farklı baskı tekniklerinde önizlemesi" role="img"></canvas>
+        </div>
+        <div class="hero-chips" role="group" aria-label="Baskı tekniği seç">
+          <% techniques.forEach(t => { %>
+            <button type="button" class="chip" data-hero-effect="<%= t.effect %>"><%= t.name %></button>
+          <% }) %>
+        </div>
+        <div class="hero-badge"><strong>Aynı tasarım, farklı baskı</strong>Tekniğe dokun, tişörtteki görünüm anında değişsin.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Üç adımda baskını gör</h2>
+        <p>Sipariş vermeden önce tasarımının ürünün üzerinde hangi boyutta, nerede ve hangi baskıyla nasıl duracağını gör.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><h3>Ürünü ve rengi seç</h3><p>Tişört, sweatshirt, kapüşonlu, abiye ya da kot ceket. Ön veya arka yüz.</p></div>
+        <div class="step"><h3>Tasarımını yerleştir</h3><p>Kendi görselini yükle, desenlerimizden seç ya da yazı ekle. Sürükle, büyüt, döndür; ölçüsünü santimetre olarak gör.</p></div>
+        <div class="step"><h3>Tekniği karşılaştır, teklif al</h3><p>Flok, varak, su bazlı, DTF ve dijital baskıyı yan yana karşılaştır; tek tıkla teklif iste ya da WhatsApp'tan gönder.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="teknikler">
+    <div class="container">
+      <div class="section-head">
+        <h2>Baskı teknikleri</h2>
+        <p>Her tekniğin kumaş üzerindeki karakteri farklıdır. Aşağıdaki örnekler önizleme ekranındaki simülasyonla çizilmiştir.</p>
+      </div>
+      <div class="tech-grid">
+        <% techniques.forEach(t => { %>
+          <article class="tech-card">
+            <canvas width="420" height="490" data-demo-effect="<%= t.effect %>" role="img" aria-label="<%= t.name %> baskı örneği"></canvas>
+            <div class="body">
+              <h3><%= t.name %></h3>
+              <p><%= t.short_description %></p>
+              <% if (t.best_for) { %><p class="best"><strong>İdeal:</strong> <%= t.best_for %></p><% } %>
+              <a href="/tasarla?teknik=<%= t.effect %>">Bu teknikle dene →</a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Hangi ürüne basalım?</h2>
+        <p>Her ürünün baskı alanı gerçek ölçülerle tanımlı; tasarımını yerleştirdiğinde genişliğini ve yüksekliğini santimetre olarak görürsün.</p>
+      </div>
+      <div class="product-grid">
+        <% products.forEach(p => { %>
+          <a class="product-card" href="/tasarla?urun=<%= p.slug %>">
+            <img data-garment-thumb="<%= p.shape %>" data-color="<%= theme === 'sokak' ? '#3A3D42' : '#EDEAE4' %>" alt="<%= p.name %>">
+            <strong><%= p.name.replace(/\s*\((Fotoğraf|Çizim)\)$/, '') %></strong>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <% if (ready.length) { %>
+  <section class="section section-alt" id="hazir-urunler">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2>Hazır ürünler</h2>
+          <p>Atölyemizin hazırladığı baskılı ürünler. Rengini ve bedenini seç, WhatsApp'tan tek mesajla sipariş ver.</p>
+        </div>
+        <a href="/hazir-urunler" class="btn btn-sm">Tüm hazır ürünler</a>
+      </div>
+      <div class="ready-grid">
+        <% ready.forEach(r => { %>
+          <a class="ready-card ready-mini" href="/hazir-urunler#urun-<%= r.id %>">
+            <div class="ready-visual">
+              <canvas width="600" height="700" role="img" aria-label="<%= r.title %>"
+                data-ready-canvas data-shape="<%= r.product_shape %>" data-hex="<%= r.default_color_hex || '#1D1D1F' %>"
+                data-effect="<%= r.technique_effect %>" data-design="<%= r.pattern_image || '' %>"
+                data-remove-white="<%= r.pattern_remove_white ? 1 : 0 %>" data-scale="<%= r.design_scale %>" data-option="<%= r.technique_option || '' %>"></canvas>
+            </div>
+            <div class="ready-body">
+              <div class="ready-meta"><span class="tag"><%= r.technique_name %></span></div>
+              <h3><%= r.title %></h3>
+              <span class="ready-price"><%= r.price ? Number(r.price).toLocaleString('tr-TR', { style: 'currency', currency: 'TRY' }) : 'Renk ve beden seç →' %></span>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (patterns.length) { %>
+  <section class="section section-alt" id="desenler">
+    <div class="container">
+      <div class="section-head">
+        <h2>Atölyeden hazır desenler</h2>
+        <a href="/tasarla" class="btn btn-sm">Tüm desenleri önizlemede aç</a>
+      </div>
+      <div class="pattern-strip">
+        <% patterns.forEach(p => { %>
+          <a class="pattern-tile" href="/tasarla?desen=<%= p.id %>">
+            <img src="<%= p.image_path %>" alt="<%= p.title %>" loading="lazy">
+            <span><%= p.title %> · Ürüne yerleştir</span>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (gallery.length) { %>
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Yaptığımız işler</h2>
+        <a href="/referanslar" class="btn btn-sm">Tüm referanslar</a>
+      </div>
+      <div class="gallery-grid">
+        <% gallery.forEach(g => { %>
+          <figure class="gallery-item">
+            <a href="<%= g.image_path %>" data-lightbox data-title="<%= g.title %>"><img src="<%= g.image_path %>" alt="<%= g.title %>" loading="lazy"></a>
+            <figcaption><strong><%= g.title %></strong><% if (g.technique_name) { %><span class="tag"><%= g.technique_name %></span><% } %></figcaption>
+          </figure>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2>Aklındaki tasarımı birlikte basalım.</h2>
+          <p>Önizlemeni hazırla, teklif iste. Tek adetten toptan üretime kadar dönüş yapalım.</p>
+        </div>
+        <div class="hero-actions" style="margin:0">
+          <a href="/tasarla" class="btn">Önizlemeye başla</a>
+          <% if (settings.whatsapp) { %><a href="https://wa.me/<%= settings.whatsapp %>" class="btn btn-whatsapp" target="_blank" rel="noopener">WhatsApp</a><% } %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="lightbox" id="lightbox"><figure><img alt=""><figcaption></figcaption></figure></dialog>
+</main>
+<%- include('../partials/footer') %>
+<script src="/js/garments.js?v=3" defer></script>
+<script src="/js/effects.js?v=3" defer></script>
+<script src="/js/scene.js?v=2" defer></script>
+<script src="/js/home.js?v=3" defer></script>
+</body>
+</html>

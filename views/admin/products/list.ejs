@@ -1,0 +1,33 @@
+<%- include('../partials/top') %>
+<div class="admin-top">
+  <div><button class="btn btn-sm admin-menu-toggle" type="button">☰ Menü</button><h1>Ürünler & renkler</h1><p>Önizleme ekranındaki boş ürünler. Renk eklenmeyen ürün önizlemede görünmez.</p></div>
+  <a class="btn btn-primary" href="/admin/urunler/yeni">+ Yeni ürün</a>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Sıra</th><th>Ürün</th><th>Kalıp</th><th>Adres</th><th>Renk</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+      <% items.forEach(p => { %>
+        <tr>
+          <td><%= p.sort_order %></td>
+          <td><strong><%= p.name %></strong><% if (p.description) { %><br><small class="muted"><%= p.description %></small><% } %></td>
+          <td><%= (shapes.find(s => s.key === p.shape) || {}).name %></td>
+          <td><a href="/tasarla?urun=<%= p.slug %>" target="_blank">/tasarla?urun=<%= p.slug %></a></td>
+          <td><%= p.color_count %></td>
+          <td><span class="pill <%= p.is_active ? 'on' : '' %>"><%= p.is_active ? 'Aktif' : 'Pasif' %></span></td>
+          <td>
+            <div class="actions-cell">
+              <a class="btn btn-sm" href="/admin/urunler/<%= p.id %>">Düzenle</a>
+              <form class="inline" method="post" action="/admin/urunler/<%= p.id %>/sil" data-confirm="&quot;<%= p.name %>&quot; ve tüm renkleri silinsin mi?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-sm btn-danger" type="submit">Sil</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      <% }) %>
+      <% if (!items.length) { %><tr><td colspan="7" class="empty">Henüz ürün yok.</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/bottom') %>

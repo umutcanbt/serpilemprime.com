@@ -1,0 +1,41 @@
+<%- include('../partials/top') %>
+<% const err = (n) => errors && errors[n] ? 'has-error' : ''; const isNew = !item.id; %>
+<div class="admin-top">
+  <div><button class="btn btn-sm admin-menu-toggle" type="button">☰ Menü</button><h1><%= isNew ? 'Yeni desen' : item.title %></h1></div>
+  <a class="btn" href="/admin/desenler">← Desenler</a>
+</div>
+<form class="card" method="post" action="<%= isNew ? '/admin/desenler' : '/admin/desenler/' + item.id %>" enctype="multipart/form-data" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="form-grid">
+    <div class="field <%= err('title') %>">
+      <label for="title">Desen adı</label>
+      <input type="text" id="title" name="title" value="<%= item.title || '' %>" maxlength="100" required>
+      <%- include('../partials/field-error', { name: 'title' }) %>
+    </div>
+    <div class="field <%= err('category') %>">
+      <label for="category">Kategori</label>
+      <select id="category" name="category">
+        <% categories.forEach(c => { %><option value="<%= c %>" <%= item.category === c ? 'selected' : '' %>><%= c %></option><% }) %>
+      </select>
+      <%- include('../partials/field-error', { name: 'category' }) %>
+    </div>
+    <div class="field full <%= err('image') %>">
+      <label for="image">Desen görseli <%= isNew ? '' : '(değiştirmek için yeni dosya seçin)' %></label>
+      <input type="file" id="image" name="image" accept="image/png,image/jpeg,image/webp" data-preview="image-preview">
+      <span class="hint">PNG (şeffaf), JPG veya WEBP · en fazla 6 MB. Beyaz zeminli dosyalarda "beyaz zemini kaldır" açık kalsın.</span>
+      <%- include('../partials/field-error', { name: 'image' }) %>
+      <img id="image-preview" class="img-preview" src="<%= item.image_path || '' %>" alt="" <%= item.image_path ? '' : 'hidden' %>>
+    </div>
+    <div class="field <%= err('sort_order') %>">
+      <label for="sort_order">Sıra</label>
+      <input type="number" id="sort_order" name="sort_order" value="<%= item.sort_order || 0 %>" min="0" max="9999">
+      <%- include('../partials/field-error', { name: 'sort_order' }) %>
+    </div>
+    <div class="field" style="justify-content:flex-end;gap:10px">
+      <label class="check"><input type="checkbox" name="remove_white" <%= item.remove_white ? 'checked' : '' %>> Önizlemede beyaz zemini kaldır</label>
+      <label class="check"><input type="checkbox" name="is_active" <%= item.is_active ? 'checked' : '' %>> Aktif</label>
+    </div>
+  </div>
+  <div class="form-actions"><button type="submit" class="btn btn-primary"><%= isNew ? 'Deseni ekle' : 'Kaydet' %></button></div>
+</form>
+<%- include('../partials/bottom') %>

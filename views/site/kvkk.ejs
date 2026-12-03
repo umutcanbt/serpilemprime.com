@@ -1,0 +1,32 @@
+<%- include('../partials/head', { page: 'kvkk' }) %>
+<%- include('../partials/header') %>
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Yasal</span>
+      <h1>KVKK Aydınlatma Metni</h1>
+      <p>6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında, teklif formu aracılığıyla paylaştığınız kişisel verilere ilişkin bilgilendirme.</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:40px">
+    <div class="container legal">
+      <h2>Veri sorumlusu</h2>
+      <p><%= settings.site_title %><%= settings.address ? ' (' + settings.address + ')' : '' %>.</p>
+      <h2>İşlenen veriler</h2>
+      <p>Teklif formunda paylaştığınız ad soyad, telefon numarası, e-posta adresi (isteğe bağlı), sipariş bilgileri (ürün, renk, adet, beden, not) ve önizleme ekranında hazırladığınız tasarım görseli; ayrıca güvenlik amacıyla IP adresiniz.</p>
+      <h2>İşleme amaçları</h2>
+      <p>Talebinize fiyat teklifi hazırlamak, sizinle iletişime geçmek, siparişinizi üretmek ve teslim etmek, kötüye kullanımı önlemek.</p>
+      <h2>Hukuki sebep</h2>
+      <p>Bir sözleşmenin kurulması veya ifasıyla doğrudan ilgili olması ve formdaki onay kutusu ile verdiğiniz açık rıza (KVKK m.5).</p>
+      <h2>Aktarım</h2>
+      <p>Verileriniz üçüncü kişilerle paylaşılmaz; yalnızca yasal zorunluluk hâlinde yetkili kurumlara aktarılabilir. Veriler, sitenin barındırıldığı sunucuda saklanır.</p>
+      <h2>Saklama süresi</h2>
+      <p>Teklif talepleri, talebin sonuçlanmasından itibaren makul süre (en fazla 2 yıl) saklanır, ardından silinir.</p>
+      <h2>Haklarınız</h2>
+      <p>KVKK m.11 kapsamında verilerinize erişme, düzeltilmesini veya silinmesini isteme haklarına sahipsiniz. Talepleriniz için<%= settings.email ? ' ' + settings.email + ' adresine' : '' %> bizimle iletişime geçebilirsiniz.</p>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<%- include('../partials/top') %>
+<% const err = (n) => errors && errors[n] ? 'has-error' : ''; const isNew = !item.id; %>
+<div class="admin-top">
+  <div><button class="btn btn-sm admin-menu-toggle" type="button">☰ Menü</button><h1><%= isNew ? 'Yeni ürün' : item.name %></h1></div>
+  <a class="btn" href="/admin/urunler">← Ürünler</a>
+</div>
+<form class="card" method="post" action="<%= isNew ? '/admin/urunler' : '/admin/urunler/' + item.id %>" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="form-grid">
+    <div class="field <%= err('name') %>">
+      <label for="name">Ürün adı</label>
+      <input type="text" id="name" name="name" value="<%= item.name || '' %>" maxlength="80" required>
+      <%- include('../partials/field-error', { name: 'name' }) %>
+    </div>
+    <div class="field <%= err('slug') %>">
+      <label for="slug">Adres adı</label>
+      <input type="text" id="slug" name="slug" value="<%= item.slug || '' %>" maxlength="80" placeholder="ör. polo-yaka" required>
+      <span class="hint">Bağlantıda kullanılır: /tasarla?urun=<em>adres-adi</em></span>
+      <%- include('../partials/field-error', { name: 'slug' }) %>
+    </div>
+    <div class="field <%= err('shape') %>">
+      <label for="shape">Önizleme kalıbı</label>
+      <select id="shape" name="shape">
+        <% shapes.forEach(s => { %><option value="<%= s.key %>" <%= item.shape === s.key ? 'selected' : '' %>><%= s.name %></option><% }) %>
+      </select>
+      <span class="hint">Ürün önizlemede bu çizimle gösterilir.</span>
+      <%- include('../partials/field-error', { name: 'shape' }) %>
+    </div>
+    <div class="field <%= err('sort_order') %>">
+      <label for="sort_order">Sıra</label>
+      <input type="number" id="sort_order" name="sort_order" value="<%= item.sort_order || 0 %>" min="0" max="9999">
+      <%- include('../partials/field-error', { name: 'sort_order' }) %>
+    </div>
+    <div class="field full <%= err('description') %>">
+      <label for="description">Açıklama</label>
+      <textarea id="description" name="description" maxlength="500"><%= item.description || '' %></textarea>
+      <%- include('../partials/field-error', { name: 'description' }) %>
+    </div>
+    <label class="check"><input type="checkbox" name="is_active" <%= item.is_active ? 'checked' : '' %>> Aktif (önizleme ekranında görünsün)</label>
+  </div>
+  <div class="form-actions"><button type="submit" class="btn btn-primary"><%= isNew ? 'Ürünü ekle' : 'Kaydet' %></button></div>
+</form>
+
+<% if (!isNew) { %>
+<div class="card" id="renkler">
+  <h2>Renkler (<%= colors.length %>)</h2>
+  <% colors.forEach(c => { %>
+    <div class="color-row">
+      <span class="dot" style="background:<%= c.hex %>;width:30px;height:30px"></span>
+      <form method="post" action="/admin/renkler/<%= c.id %>" style="display:contents">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="text" name="name" value="<%= c.name %>" maxlength="40" aria-label="Renk adı" required>
+        <input type="text" name="hex" value="<%= c.hex %>" maxlength="7" aria-label="Renk kodu" required>
+        <input type="number" name="sort_order" value="<%= c.sort_order %>" min="0" aria-label="Sıra">
+        <div class="actions-cell" style="justify-content:flex-start">
+          <button type="submit" class="btn btn-sm">Kaydet</button>
+          <button type="submit" class="btn btn-sm btn-danger" formaction="/admin/renkler/<%= c.id %>/sil" formnovalidate>Sil</button>
+        </div>
+      </form>
+    </div>
+  <% }) %>
+  <% if (!colors.length) { %><p class="muted">Bu ürünün henüz rengi yok.</p><% } %>
+  <h2 style="margin-top:22px">Renk ekle</h2>
+  <form method="post" action="/admin/urunler/<%= item.id %>/renkler" class="color-row">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="color" value="#1F2A44" data-color-sync="new-hex" aria-label="Renk seç">
+    <input type="text" name="name" placeholder="Renk adı (ör. Lacivert)" maxlength="40" required>
+    <input type="text" id="new-hex" name="hex" value="#1F2A44" maxlength="7" required>
+    <input type="number" name="sort_order" value="<%= colors.length + 1 %>" min="0" aria-label="Sıra">
+    <button type="submit" class="btn btn-primary btn-sm">+ Ekle</button>
+  </form>
+</div>
+<% } %>
+<%- include('../partials/bottom') %>

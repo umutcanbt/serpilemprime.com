@@ -1,0 +1,84 @@
+<%- include('../partials/top') %>
+<% const err = (n) => errors && errors[n] ? 'has-error' : ''; const isNew = !item.id; const sel = (a, b) => String(a) === String(b) ? 'selected' : ''; %>
+<div class="admin-top">
+  <div><button class="btn btn-sm admin-menu-toggle" type="button">☰ Menü</button><h1><%= isNew ? 'Yeni hazır ürün' : item.title %></h1></div>
+  <a class="btn" href="/admin/hazir-urunler">← Hazır ürünler</a>
+</div>
+<form class="card" method="post" action="<%= isNew ? '/admin/hazir-urunler' : '/admin/hazir-urunler/' + item.id %>" novalidate>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="form-grid">
+    <div class="field full <%= err('title') %>">
+      <label for="title">Başlık</label>
+      <input type="text" id="title" name="title" value="<%= item.title || '' %>" maxlength="120" required>
+      <%- include('../partials/field-error', { name: 'title' }) %>
+    </div>
+    <div class="field full <%= err('description') %>">
+      <label for="description">Açıklama</label>
+      <textarea id="description" name="description" maxlength="500"><%= item.description || '' %></textarea>
+      <%- include('../partials/field-error', { name: 'description' }) %>
+    </div>
+    <div class="field <%= err('product_id') %>">
+      <label for="product_id">Temel ürün</label>
+      <select id="product_id" name="product_id">
+        <% products.forEach(p => { %><option value="<%= p.id %>" <%= sel(item.product_id, p.id) %>><%= p.name %></option><% }) %>
+      </select>
+      <%- include('../partials/field-error', { name: 'product_id' }) %>
+    </div>
+    <div class="field <%= err('default_color_id') %>">
+      <label for="default_color_id">Varsayılan renk</label>
+      <select id="default_color_id" name="default_color_id">
+        <option value="">— İlk renk —</option>
+        <% products.forEach(p => { %>
+          <optgroup label="<%= p.name %>">
+            <% (colors[p.id] || []).forEach(c => { %><option value="<%= c.id %>" <%= sel(item.default_color_id, c.id) %>><%= c.name %></option><% }) %>
+          </optgroup>
+        <% }) %>
+      </select>
+      <span class="hint">Seçtiğiniz renk temel ürüne ait olmalı. Müşteri ürünün tüm renkleri arasından seçebilir.</span>
+      <%- include('../partials/field-error', { name: 'default_color_id' }) %>
+    </div>
+    <div class="field <%= err('pattern_id') %>">
+      <label for="pattern_id">Desen</label>
+      <select id="pattern_id" name="pattern_id">
+        <option value="">— Desen yok —</option>
+        <% patterns.forEach(p => { %><option value="<%= p.id %>" <%= sel(item.pattern_id, p.id) %>><%= p.title %></option><% }) %>
+      </select>
+    </div>
+    <div class="field <%= err('technique_id') %>">
+      <label for="technique_id">Baskı tekniği</label>
+      <select id="technique_id" name="technique_id">
+        <% techniques.forEach(t => { %><option value="<%= t.id %>" <%= sel(item.technique_id, t.id) %>><%= t.name %></option><% }) %>
+      </select>
+      <%- include('../partials/field-error', { name: 'technique_id' }) %>
+    </div>
+    <div class="field <%= err('technique_option') %>">
+      <label for="technique_option">Teknik seçeneği</label>
+      <input type="text" id="technique_option" name="technique_option" value="<%= item.technique_option || '' %>" maxlength="40" placeholder="altin / gumus / bakir / rose ya da #F4EBDD">
+      <span class="hint">Varak için metal (altin, gumus, bakir, rose), flok için renk kodu. Diğer tekniklerde boş bırakın.</span>
+      <%- include('../partials/field-error', { name: 'technique_option' }) %>
+    </div>
+    <div class="field <%= err('sizes') %>">
+      <label for="sizes">Bedenler</label>
+      <input type="text" id="sizes" name="sizes" value="<%= item.sizes || '' %>" maxlength="120" placeholder="S,M,L,XL">
+      <%- include('../partials/field-error', { name: 'sizes' }) %>
+    </div>
+    <div class="field <%= err('price') %>">
+      <label for="price">Fiyat (₺)</label>
+      <input type="number" id="price" name="price" value="<%= item.price || '' %>" min="0" step="0.01" placeholder="Boş: Fiyat için WhatsApp'tan yazın">
+      <%- include('../partials/field-error', { name: 'price' }) %>
+    </div>
+    <div class="field <%= err('design_scale') %>">
+      <label for="design_scale">Desen boyutu</label>
+      <input type="number" id="design_scale" name="design_scale" value="<%= item.design_scale || 0.8 %>" min="0.2" max="1" step="0.05">
+      <span class="hint">Baskı alanına oranı (0,2 – 1).</span>
+      <%- include('../partials/field-error', { name: 'design_scale' }) %>
+    </div>
+    <div class="field <%= err('sort_order') %>">
+      <label for="sort_order">Sıra</label>
+      <input type="number" id="sort_order" name="sort_order" value="<%= item.sort_order || 0 %>" min="0" max="9999">
+    </div>
+    <label class="check"><input type="checkbox" name="is_active" <%= item.is_active ? 'checked' : '' %>> Aktif (sitede görünsün)</label>
+  </div>
+  <div class="form-actions"><button type="submit" class="btn btn-primary"><%= isNew ? 'Hazır ürünü ekle' : 'Kaydet' %></button></div>
+</form>
+<%- include('../partials/bottom') %>

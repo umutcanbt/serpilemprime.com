@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %> | <%= settings.site_title %></title>
+  <link rel="icon" href="/img/favicon.ico" sizes="48x48">
+  <link rel="stylesheet" href="/css/admin.css?v=1">
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="card login-card">
+      <h1>Yönetici girişi</h1>
+      <% if (error) { %><div class="flash flash-error"><%= error %></div><% } %>
+      <% if (flash) { %><div class="flash flash-<%= flash.type %>"><%= flash.text %></div><% } %>
+      <form method="post" action="/admin/giris">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field" style="margin-bottom:12px">
+          <label for="username">Kullanıcı adı</label>
+          <input type="text" id="username" name="username" value="<%= username %>" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Şifre</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary" style="width:100%">Giriş yap</button></div>
+      </form>
+      <p style="margin:18px 0 0;font-size:.85rem"><a href="/">← Siteye dön</a></p>
+    </div>
+  </div>
+</body>
+</html>

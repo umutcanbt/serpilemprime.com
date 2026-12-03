@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %> | Yönetim · <%= settings.site_title %></title>
+  <link rel="icon" href="/img/favicon.ico" sizes="48x48">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@600&family=Bebas+Neue&display=swap">
+  <link rel="stylesheet" href="/css/admin.css?v=1">
+</head>
+<body>
+<div class="admin">
+  <aside class="admin-side">
+    <a href="/admin" class="admin-brand"><span>SE</span><div><strong><%= settings.site_title %></strong><br><small style="color:#8e8e94">Yönetim paneli</small></div></a>
+    <nav class="admin-nav">
+      <% const nav = [
+        ['/admin', 'Pano'], ['/admin/talepler', 'Teklif talepleri'], ['/admin/urunler', 'Ürünler & renkler'],
+        ['/admin/hazir-urunler', 'Hazır ürünler'], ['/admin/desenler', 'Desenler'], ['/admin/referanslar', 'Referanslar'], ['/admin/teknikler', 'Baskı teknikleri'],
+        ['/admin/ayarlar', 'Site ayarları & tema']
+      ]; %>
+      <% nav.forEach(([href, label]) => { const isActive = href === '/admin' ? (currentPath === '/admin' || currentPath === '/admin/') : currentPath.startsWith(href); %>
+        <a href="<%= href %>" class="<%= isActive ? 'is-active' : '' %>"><%= label %></a>
+      <% }) %>
+      <hr>
+      <a href="/" target="_blank" rel="noopener">Siteyi görüntüle ↗</a>
+      <a href="/admin/sifre">Şifre değiştir</a>
+      <form action="/admin/cikis" method="post" class="inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-sm" style="margin:10px;background:transparent;color:#c9c9ce;border-color:#333">Çıkış (<%= adminName %>)</button>
+      </form>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <% if (flash) { %><div class="flash flash-<%= flash.type %>"><%= flash.text %></div><% } %>
